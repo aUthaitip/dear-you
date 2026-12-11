@@ -29,7 +29,7 @@ async function read(bucket, name) {
   return result ? result.json() : null;
 }
 
-async function body(request) {
+async function body(request, limit = 1500000) {
   const reader = request.body?.getReader();
   if (!reader) throw Error();
   const chunks = [];
@@ -38,10 +38,24 @@ async function body(request) {
     const { value, done } = await reader.read();
     if (done) break;
     bytes += value.length;
-    if (bytes > 1500000) { await reader.cancel(); throw Error(); }
+    if (bytes > limit) { await reader.cancel(); throw Error(); }
     chunks.push(value);
   }
   return JSON.parse(await new Blob(chunks).text());
+}
+
+async function freeLetter(request, env) {
+  let card;
+  try {
+    card = normalize(await body(request, 8192));
+    if (priceOf(card) !== 0) throw Error();
+  } catch { return reply({}, 400); }
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  const id = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_');
+  const stored = await env.BUCKET.put('gifts/' + id, JSON.stringify(card), {
+    onlyIf: { etagDoesNotMatch: '*' }
+  });
+  return stored ? reply({ id }, 201) : reply({}, 503);
 }
 
 async function checkout(request, env) {
@@ -127,9 +141,10 @@ export default {
       else if (request.method === 'GET' && url.pathname === '/api/config') {
         await env.BUCKET.head('health');
         response = reply({ enabled: liveKey(env), prices });
-      } else if (request.method === 'POST' && url.pathname === '/api/checkout' && allowedOrigins.has(origin)) response = await checkout(request, env);
+      } else if (request.method === 'POST' && url.pathname === '/api/letter' && allowedOrigins.has(origin)) response = await freeLetter(request, env);
+      else if (request.method === 'POST' && url.pathname === '/api/checkout' && allowedOrigins.has(origin)) response = await checkout(request, env);
       else if (request.method === 'GET' && route.length === 4 && uuid.test(route[3]) && route[2] === 'order') response = await receipt(route[3], env);
-      else if (request.method === 'GET' && route.length === 4 && uuid.test(route[3]) && route[2] === 'card') {
+      else if (request.method === 'GET' && route.length === 4 && (uuid.test(route[3]) || /^[A-Za-z0-9_-]{16}$/.test(route[3])) && route[2] === 'card') {
         const card = await read(env.BUCKET, 'gifts/' + route[3]);
         response = reply(card || {}, card ? 200 : 404);
       } else response = reply({}, 404);

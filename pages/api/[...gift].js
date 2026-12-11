@@ -1,9 +1,10 @@
 import {prices,priceOf,normalize} from '../../lib/catalog.mjs';
-import {randomUUID} from 'node:crypto';
+import {randomUUID,randomBytes} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 
 const db=new DatabaseSync(process.env.DB_PATH || 'orders.sqlite');
 db.exec("PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, payload TEXT NOT NULL, session TEXT, public_id TEXT UNIQUE, paid INTEGER DEFAULT 0)");
+db.exec('CREATE TABLE IF NOT EXISTS letters(id TEXT PRIMARY KEY, payload TEXT NOT NULL)');
 const order=id=>db.prepare('SELECT * FROM orders WHERE id=?').get(id);
 const base=new URL(process.env.PUBLIC_URL || 'http://localhost:3000').origin;
 const key=process.env.STRIPE_SECRET_KEY;
@@ -24,6 +25,16 @@ export default async function handler(req,res){
  try{
  const u=new URL(req.url,base);
  if(req.method==='GET' && u.pathname==='/api/config')return reply(res,200,{enabled,prices});
+ if(req.method==='POST' && u.pathname==='/api/letter'){
+   if(req.headers.origin!==base)return reply(res,403,{});
+   const chunks=[];let bytes=0;
+   for await(const part of req){bytes+=part.length;if(bytes>8192)return reply(res,413,{});chunks.push(part)}
+   let card;
+   try{card=normalize(JSON.parse(Buffer.concat(chunks)));if(priceOf(card)!==0)throw Error()}catch{return reply(res,400,{})}
+   const id=randomBytes(12).toString('base64url');
+   db.prepare('INSERT INTO letters(id,payload) VALUES (?,?)').run(id,JSON.stringify(card));
+   return reply(res,201,{id})
+ }
  if(req.method==='POST' && u.pathname==='/api/checkout'){
  if(!enabled)return reply(res,503,{error:'ร้านยังไม่ได้เปิดรับชำระเงิน'});
  if(req.headers.origin!==base)return reply(res,403,{});
@@ -54,7 +65,8 @@ export default async function handler(req,res){
  return reply(res,200,{state:'paid',link:base+'/?card='+row.public_id})
  }
  if(req.method==='GET' && u.pathname.startsWith('/api/card/')){
- const row=db.prepare('SELECT payload FROM orders WHERE paid=1 AND public_id=?').get(u.pathname.split('/').pop());
+ const id=u.pathname.split('/').pop();
+ const row=db.prepare('SELECT payload FROM letters WHERE id=? UNION ALL SELECT payload FROM orders WHERE paid=1 AND public_id=?').get(id,id);
  return reply(res,row?200:404,row?JSON.parse(row.payload):{})
  }
  reply(res,404,{})
