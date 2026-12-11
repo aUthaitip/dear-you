@@ -64,7 +64,7 @@ async function checkout(request, env) {
   const savedSession = await read(bucket, 'sessions/' + id);
   const params = new URLSearchParams({
     mode: 'payment', locale: card.lang, client_reference_id: id,
-    'payment_method_types[0]': 'promptpay',
+    'allowed_payment_method_types[0]': 'promptpay',
     success_url: store + '?order=' + id + '&lang=' + card.lang,
     cancel_url: store + '?cancel=1&lang=' + card.lang,
     'line_items[0][price_data][currency]': 'thb',
