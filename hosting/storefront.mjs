@@ -101,12 +101,12 @@ async function storefront(request, path) {
   if (path === '/' || path === '/dear-you/') asset = 'index.html';
   else if (/^\/dear-you\/_next\/static\/[\w./-]+$/.test(path)) asset = path.slice('/dear-you/'.length);
   else return new Response(null, { status: 404 });
-  const upstream = await fetch(new URL(asset, pages), { method: request.method, redirect: 'error' });
-  return new Response(upstream.body, {
-    status: upstream.status,
+  if (!Object.hasOwn(assets, asset)) return new Response(null, {status:404});
+  const type = asset.endsWith('.js') ? 'text/javascript' : asset.endsWith('.css') ? 'text/css' : 'text/html';
+  return new Response(request.method === 'HEAD' ? null : assets[asset], {
     headers: {
-      'Content-Type': upstream.headers.get('Content-Type') || 'application/octet-stream',
-      'Cache-Control': asset === 'index.html' ? 'no-cache' : (upstream.ok ? 'public, max-age=31536000, immutable' : 'no-store'),
+      'Content-Type': type + '; charset=utf-8',
+      'Cache-Control': asset === 'index.html' ? 'no-cache' : 'public, max-age=31536000, immutable',
       'Referrer-Policy': 'no-referrer'
     }
   });
