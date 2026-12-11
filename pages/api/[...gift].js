@@ -1,4 +1,4 @@
-import {prices,priceOf,normalize} from '../../lib/catalog.mjs';
+import {promptpayMinimum, minimumMessage, prices,priceOf,normalize} from '../../lib/catalog.mjs';
 import {randomUUID,randomBytes} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 
@@ -45,6 +45,7 @@ export default async function handler(req,res){
  let card;try{card=normalize(d)}catch{return reply(res,400,{error:'กรุณาตรวจสอบรูปและข้อความให้ครบ'})}
  const amount=priceOf(card);
  if(!amount)return reply(res,400,{error:'จดหมายฟรีสร้างได้ทันที'});
+ if(amount<promptpayMinimum)return reply(res,400,{error:minimumMessage});
  const payload=JSON.stringify({...card,amount});
  db.prepare('INSERT OR IGNORE INTO orders (id,payload,public_id) VALUES (?,?,?)').run(d.id,payload,randomUUID());
  const row=order(d.id);

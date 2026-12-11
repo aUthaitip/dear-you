@@ -1,4 +1,4 @@
-import { prices, normalize, priceOf } from '../lib/catalog.mjs';
+import { promptpayMinimum, minimumMessage, prices, normalize, priceOf } from '../lib/catalog.mjs';
 
 export const site = 'https://dear-you-loveletter-th-7284.coppersquid6.chatgpt.site';
 const pagesStore = 'https://dearyougift.pages.dev';
@@ -69,6 +69,7 @@ async function checkout(request, env) {
   } catch { return reply({ error: 'กรุณาตรวจสอบรูปและข้อความให้ครบ' }, 400); }
   const amount = priceOf(card);
   if (!amount) return reply({ error: 'จดหมายฟรีสร้างได้ทันที' }, 400);
+  if(amount<promptpayMinimum)return reply({error:minimumMessage},400);
   const bucket = env.BUCKET;
   const payload = JSON.stringify(card);
   const orderKey = 'orders/' + id;
