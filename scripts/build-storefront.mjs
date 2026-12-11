@@ -7,7 +7,7 @@ function collect(folder) {
   for (const entry of readdirSync(folder, {withFileTypes:true})) {
     const file = join(folder, entry.name);
     if (entry.isDirectory()) collect(file);
-    else if (/\.(css|js|html)$/.test(file)) assets[relative(docs,file)] = readFileSync(file,'utf8');
+    else if (/\.(css|js|html|svg)$/.test(file)) assets[relative(docs,file)] = readFileSync(file,'utf8');
   }
 }
 collect(docs);

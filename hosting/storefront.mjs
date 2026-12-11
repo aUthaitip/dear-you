@@ -99,10 +99,11 @@ async function storefront(request, path) {
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 });
   let asset;
   if (path === '/' || path === '/dear-you/') asset = 'index.html';
+  else if (path === '/dear-you/dear-you.svg') asset = 'dear-you.svg';
   else if (/^\/dear-you\/_next\/static\/[\w./-]+$/.test(path)) asset = path.slice('/dear-you/'.length);
   else return new Response(null, { status: 404 });
   if (!Object.hasOwn(assets, asset)) return new Response(null, {status:404});
-  const type = asset.endsWith('.js') ? 'text/javascript' : asset.endsWith('.css') ? 'text/css' : 'text/html';
+  const type = asset.endsWith('.svg') ? 'image/svg+xml' : asset.endsWith('.js') ? 'text/javascript' : asset.endsWith('.css') ? 'text/css' : 'text/html';
   return new Response(request.method === 'HEAD' ? null : assets[asset], {
     headers: {
       'Content-Type': type + '; charset=utf-8',

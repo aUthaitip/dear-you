@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Dear You">
+  <rect width="32" height="32" rx="8" fill="#74304d"/>
+  <rect x="3" y="7" width="26" height="19" rx="3" fill="#fff3df"/>
+  <path d="m4 9 12 10L28 9" fill="none" stroke="#c77e8d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M16 22s-6-3.7-6-7.1c0-3.2 4.1-4.4 6-1.4 1.9-3 6-1.8 6 1.4C22 18.3 16 22 16 22Z" fill="#de476c"/>
+</svg>
