@@ -1,8 +1,9 @@
 import { prices, normalize, priceOf } from '../lib/catalog.mjs';
 
 export const site = 'https://dear-you-loveletter-th-7284.coppersquid6.chatgpt.site';
-const store = 'https://authaitip.github.io/dear-you/';
-const allowedOrigins = new Set([site, new URL(store).origin]);
+const store = site + '/';
+const pages = new URL('https://authaitip.github.io/dear-you/');
+const allowedOrigins = new Set([site, pages.origin]);
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 
 function reply(data, status = 200) {
@@ -94,10 +95,27 @@ async function receipt(id, env) {
   return reply({ state: 'paid', link: store + '?card=' + order.gift });
 }
 
+async function storefront(request, path) {
+  if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 });
+  let asset;
+  if (path === '/' || path === '/dear-you/') asset = 'index.html';
+  else if (/^\/dear-you\/_next\/static\/[\w./-]+$/.test(path)) asset = path.slice('/dear-you/'.length);
+  else return new Response(null, { status: 404 });
+  const upstream = await fetch(new URL(asset, pages), { method: request.method, redirect: 'error' });
+  return new Response(upstream.body, {
+    status: upstream.status,
+    headers: {
+      'Content-Type': upstream.headers.get('Content-Type') || 'application/octet-stream',
+      'Cache-Control': asset === 'index.html' ? 'no-cache' : (upstream.ok ? 'public, max-age=31536000, immutable' : 'no-store'),
+      'Referrer-Policy': 'no-referrer'
+    }
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith('/api/')) return Response.redirect(store + url.search, 302);
+    if (!url.pathname.startsWith('/api/')) return storefront(request, url.pathname);
     const origin = request.headers.get('Origin');
     if (origin && !allowedOrigins.has(origin)) return reply({}, 403);
     const route = url.pathname.split('/');
