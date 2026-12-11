@@ -1,0 +1,130 @@
+import Head from 'next/head';
+import { useEffect } from 'react';
+import { prices } from '../lib/catalog.mjs';
+import { templates } from '../lib/templates';
+
+export default function Home() {
+  useEffect(() => {
+    import('../lib/gift-editor').then(({ startEditor }) => startEditor());
+  }, []);
+  return <>
+    <Head>
+      <title>Dear You · ถึงเธอ</title>
+      <meta name="description" content="Dear You ให้คุณสร้างจดหมายดิจิทัลฟรี หรือเลือกอัลบั้มภาพและไดอารีส่วนตัวแบบจ่ายครั้งเดียว แล้วส่งลิงก์ให้คนพิเศษ" />
+      <meta name="referrer" content="no-referrer" />
+    </Head>
+<header>
+<b>♡ Dear You</b>
+<span>
+<span data-i18n="ถึงเธอ">ถึงเธอ</span>
+</span>
+<select id="language" aria-label="ภาษา / Language" className="typemark">
+<option value="th">ไทย</option>
+<option value="en">English</option>
+</select>
+</header>
+<main className="layout">
+<aside>
+<div className="stage">
+<div className="envelope">
+</div>
+<article className="paper" hidden>
+</article>
+</div>
+<div className="tools">
+<button id="open">
+<span data-i18n="ลองเปิดของขวัญ">ลองเปิดของขวัญ</span>
+</button>
+</div>
+</aside>
+<section id="editor">
+<h1>
+<span data-i18n="วันนี้อยากบอกอะไร">วันนี้อยากบอกอะไร</span>
+<br />
+<span data-i18n="กับใครสักคน?">กับใครสักคน?</span>
+</h1>
+<p className="business" data-i18n="Dear You ให้คุณสร้างจดหมายดิจิทัลฟรี หรือเลือกอัลบั้มภาพและไดอารีส่วนตัวแบบจ่ายครั้งเดียว แล้วส่งลิงก์ให้คนพิเศษ">Dear You ให้คุณสร้างจดหมายดิจิทัลฟรี หรือเลือกอัลบั้มภาพและไดอารีส่วนตัวแบบจ่ายครั้งเดียว แล้วส่งลิงก์ให้คนพิเศษ</p>
+<form>
+<fieldset>
+<legend>
+<span data-i18n="เลือกแบบของขวัญ">เลือกแบบของขวัญ</span>
+</legend>
+<div className="templates" id="templates">{Object.entries(templates).map(([key,[icon,name]])=>
+<label className="choice" key={key}>
+<input type="radio" name="type" value={key} defaultChecked={key==="letter"} />
+<b>{icon}</b>
+<strong>{name}</strong>
+<small>{prices[key] ? prices[key]/100+" บาท" : "ฟรี"}</small>
+</label>)}</div>
+</fieldset>
+<fieldset>
+<legend>
+<span data-i18n="ผู้รับและข้อความ">ผู้รับและข้อความ</span>
+</legend>
+<label>
+<span data-i18n="อยากส่งให้">อยากส่งให้</span>
+<select id="audience" className="entry">
+</select>
+</label>
+<div className="pair">
+<label>
+<span data-i18n="ถึง">ถึง</span>
+<input id="to" className="entry" required maxLength="50" />
+</label>
+<label>
+<span data-i18n="จาก">จาก</span>
+<input id="from" className="entry" required maxLength="50" placeholder="ชื่อของคุณ" />
+</label>
+</div>
+<label>
+<span data-i18n="ข้อความ">ข้อความ</span>
+<textarea className="entry" id="msg" maxLength="450" required rows="3">
+</textarea>
+</label>
+</fieldset>
+<fieldset id="media" hidden>
+<legend>
+<span data-i18n="เล่าเรื่องด้วยภาพ">เล่าเรื่องด้วยภาพ</span>
+</legend>
+<div id="slots">
+</div>
+</fieldset>
+<fieldset className="extras">
+<legend>
+<span data-i18n="เลือกของเสริม">เลือกของเสริม</span>
+</legend>
+<div id="addons">
+</div>
+<label id="extraLabel" hidden>
+<span data-i18n="ข้อความลับ">ข้อความลับ</span>
+<textarea id="extra" className="entry" maxLength="450">
+</textarea>
+</label>
+</fieldset>
+<div className="total">
+<b>
+<span data-i18n="ยอดรวม">ยอดรวม</span>
+</b>
+<output id="total">
+</output>
+</div>
+<button className="primary cta" id="submit">
+</button>
+<p className="hint" id="hint">
+</p>
+</form>
+<div id="result" hidden>
+<label>
+<span data-i18n="ลิงก์สำหรับผู้รับ">ลิงก์สำหรับผู้รับ</span>
+<input id="url" className="entry" readOnly />
+</label>
+<button id="copy">
+<span data-i18n="คัดลอกลิงก์">คัดลอกลิงก์</span>
+</button>
+</div>
+<p role="status" id="status" className="feedback">
+</p>
+</section>
+</main>
+  </>;
+}
