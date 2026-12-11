@@ -120,7 +120,7 @@ export default function Home() {
 </div>
 <label hidden id="flowerLabel"><span data-i18n="ดอกไม้ในช่อ">ดอกไม้ในช่อ</span><select id="flower" className="entry">
 {Object.entries(flowers).map(([id,[label]])=><option key={id} value={id} data-i18n={label}>{label}</option>)}</select></label>
-{[['roseColor','สีกุหลาบ'],['heartColor','สีหัวใจลอย']].map(([name,title])=><fieldset key={name} hidden id={name+'Label'}>
+{[['flowerColor','สีดอกไม้'],['heartColor','สีหัวใจลอย']].map(([name,title])=><fieldset key={name} hidden id={name+'Label'}>
 <legend data-i18n={title}>{title}</legend>
 <div className="color-choices">{Object.entries(giftColors).map(([value,[label,,color]])=><label key={value}>
 <input type="radio" name={name} value={value} defaultChecked={value==='crimson'}/><i aria-hidden="true" style={{backgroundColor:color}}/><span data-i18n={label}>{label}</span>

@@ -78,3 +78,13 @@ textarea.entry { resize:vertical }
 #language button{min-height:44px;min-width:44px;padding:4px 8px;background:transparent;border:0;font-weight:450}
 #language button[aria-pressed=true]{font-weight:750;text-decoration:underline;text-underline-offset:5px}
 #language span{border:0;padding:0;color:#a98690}
+.gift-bloom:not(.rose){width:39px;height:39px}
+.flower-petal{position:absolute;bottom:50%;left:50%;width:10px;height:19px;transform-origin:50% 100%;transform:translateX(-50%) rotate(var(--turn));background:linear-gradient(90deg,#fff4,transparent 65%),var(--petal);border-radius:65% 45% 48% 45%;box-shadow:inset -1px -1px 2px #62394b38}
+.gift-bloom.sunflower .flower-petal{width:10px;height:21px;border-radius:85% 10% 70% 35%}
+.gift-bloom.cherry .flower-petal{width:19px;height:19px;clip-path:polygon(50% 100%,9% 66%,0 34%,10% 9%,36% 0,50% 17%,65% 0,90% 8%,100% 33%,90% 66%)}
+.gift-bloom:is(.daisy,.sunflower,.cherry):after{content:'';position:absolute;top:50%;left:50%;translate:-50% -50%;width:11px;height:11px;border-radius:50%;background:#edbd56}
+.gift-bloom.sunflower:after{width:18px;height:18px;background:radial-gradient(#b58a52 20%,transparent 22%) 0 0/4px 4px,#785331}
+.gift-bloom.cherry:after{width:6px;height:6px}
+.gift-bloom.tulip .flower-petal{bottom:5%;width:20px;height:34px;border-radius:0 85% 35% 78%;transform:translateX(-68%) rotate(-15deg)}
+.gift-bloom.tulip .flower-petal:nth-child(2){transform:translateX(-36%) rotate(15deg) scaleX(-1)}
+.gift-bloom.tulip .flower-petal:last-child{height:27px;transform:translateX(-50%);border-radius:90% 8% 62% 40%}
