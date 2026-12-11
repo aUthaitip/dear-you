@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import { useEffect } from 'react';
-import { prices, letterColors } from '../lib/catalog.mjs';
+import { prices, letterColors, flowers, giftColors } from '../lib/catalog.mjs';
 import { templates } from '../lib/templates';
 
 const homeUrl = 'https://dearyougift.pages.dev/';
@@ -32,10 +32,11 @@ export default function Home() {
 <span>
 <span data-i18n="ถึงเธอ">ถึงเธอ</span>
 </span>
-<select id="language" aria-label="ภาษา / Language" className="typemark">
-<option value="th" lang="th">TH</option>
-<option value="en" lang="en">EN</option>
-</select>
+<div id="language" role="group" aria-label="ภาษา / Language">
+<button type="button" lang="th" aria-label="ไทย (TH)" aria-pressed="true" data-lang="th">TH</button>
+<span aria-hidden="true">/</span>
+<button type="button" lang="en" aria-label="English (EN)" aria-pressed="false" data-lang="en">EN</button>
+</div>
 </header>
 <main className="layout">
 <aside>
@@ -118,7 +119,12 @@ export default function Home() {
 <div id="addons">
 </div>
 <label hidden id="flowerLabel"><span data-i18n="ดอกไม้ในช่อ">ดอกไม้ในช่อ</span><select id="flower" className="entry">
-<option value="rose" data-i18n="กุหลาบ">กุหลาบ</option><option value="tulip" data-i18n="ทิวลิป">ทิวลิป</option><option value="sunflower" data-i18n="ทานตะวัน">ทานตะวัน</option></select></label>
+{Object.entries(flowers).map(([id,[label]])=><option key={id} value={id} data-i18n={label}>{label}</option>)}</select></label>
+{[['roseColor','สีกุหลาบ'],['heartColor','สีหัวใจลอย']].map(([name,title])=><fieldset key={name} hidden id={name+'Label'}>
+<legend data-i18n={title}>{title}</legend>
+<div className="color-choices">{Object.entries(giftColors).map(([value,[label,,color]])=><label key={value}>
+<input type="radio" name={name} value={value} defaultChecked={value==='crimson'}/><i aria-hidden="true" style={{backgroundColor:color}}/><span data-i18n={label}>{label}</span>
+</label>)}</div></fieldset>)}
 <label hidden id="songLabel"><span data-i18n="ฝากเพลงให้ฟัง · รวมในของขวัญแบบชำระเงิน">ฝากเพลงให้ฟัง · รวมในของขวัญแบบชำระเงิน</span><input type="url" id="song" className="entry" placeholder="Spotify / YouTube URL" maxLength="2048" /></label>
 <label id="extraLabel" hidden>
 <span data-i18n="ข้อความลับ">ข้อความลับ</span>
