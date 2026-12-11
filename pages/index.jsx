@@ -109,6 +109,9 @@ export default function Home() {
 </legend>
 <div id="addons">
 </div>
+<label hidden id="flowerLabel"><span data-i18n="ดอกไม้ในช่อ">ดอกไม้ในช่อ</span><select id="flower" className="entry">
+<option value="rose" data-i18n="กุหลาบ">กุหลาบ</option><option value="tulip" data-i18n="ทิวลิป">ทิวลิป</option><option value="sunflower" data-i18n="ทานตะวัน">ทานตะวัน</option></select></label>
+<label hidden id="songLabel"><span data-i18n="ฝากเพลงให้ฟัง · รวมในของขวัญแบบชำระเงิน">ฝากเพลงให้ฟัง · รวมในของขวัญแบบชำระเงิน</span><input type="url" id="song" className="entry" placeholder="Spotify / YouTube URL" maxLength="2048" /></label>
 <label id="extraLabel" hidden>
 <span data-i18n="ข้อความลับ">ข้อความลับ</span>
 <textarea id="extra" className="entry" maxLength="450">
@@ -130,10 +133,10 @@ export default function Home() {
 <div id="result" hidden>
 <label>
 <span data-i18n="ลิงก์สำหรับผู้รับ">ลิงก์สำหรับผู้รับ</span>
-<input id="url" className="entry" readOnly />
+<textarea id="url" className="entry" rows="3" readOnly />
 </label>
 <button id="copy">
-<span data-i18n="คัดลอกลิงก์">คัดลอกลิงก์</span>
+<span data-i18n="คัดลอกข้อความพร้อมลิงก์">คัดลอกข้อความพร้อมลิงก์</span>
 </button>
 </div>
 <p role="status" id="status" className="feedback">

@@ -39,3 +39,11 @@ textarea.entry { resize:vertical }
 @media (max-height:540px) { aside { position:static } }
 
 .business{max-width:70ch;margin:0 0 1.5rem;color:#6b4b56}.typemark{margin-left:auto;font:inherit;border:1px solid #c6a6ad;border-radius:20px;padding:5px 12px;background:white;color:#81354b}
+.flower-gift{background:#fff0ec;border-radius:18px;text-align:center;padding:20px;margin-bottom:16px;color:#823b51}
+.flower-stems{display:flex;justify-content:center;align-items:end;height:90px;margin-bottom:12px}
+.flower-stems span{font-size:clamp(32px,6vw,54px);margin:0 -6px;transform-origin:bottom center;animation:bloom-in .6s ease-out both;rotate:var(--tilt,0deg)}
+.flower-stems span:first-child{--tilt:-24deg}.flower-stems span:nth-child(2){--tilt:-12deg}.flower-stems span:nth-child(4){--tilt:12deg}.flower-stems span:last-child{--tilt:24deg}
+@keyframes bloom-in{from{opacity:0;transform:translateY(16px) scale(.5)}to{opacity:1;transform:none}}
+.gift-song{display:grid;gap:10px;margin:16px 0}.gift-song a{color:var(--rose);text-align:center}.gift-song iframe{width:100%;border:0;border-radius:12px}
+.extras #songLabel,.extras #flowerLabel{display:block}
+@media(prefers-reduced-motion:reduce){.flower-stems span{animation:none}}
