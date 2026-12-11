@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import { useEffect } from 'react';
-import { prices } from '../lib/catalog.mjs';
+import { prices, letterColors } from '../lib/catalog.mjs';
 import { templates } from '../lib/templates';
 
 const homeUrl = 'https://dearyougift.pages.dev/';
@@ -95,6 +95,14 @@ export default function Home() {
 <textarea className="entry" id="msg" maxLength="450" required rows="3">
 </textarea>
 </label>
+</fieldset>
+<fieldset className="letter-palette">
+<legend><span data-i18n="สีจดหมาย">สีจดหมาย</span></legend>
+<div className="color-choices">{Object.entries(letterColors).map(([color,[label,,swatch]])=>(
+  <label key={color}><input name="letterColor" type="radio" value={color} defaultChecked={color==='rose'} />
+    <i aria-hidden="true" style={{backgroundColor:swatch}} /><span data-i18n={label}>{label}</span>
+  </label>
+))}</div>
 </fieldset>
 <fieldset id="media" hidden>
 <legend>

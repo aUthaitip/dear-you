@@ -47,3 +47,14 @@ textarea.entry { resize:vertical }
 .gift-song{display:grid;gap:10px;margin:16px 0}.gift-song a{color:var(--rose);text-align:center}.gift-song iframe{width:100%;border:0;border-radius:12px}
 .extras #songLabel,.extras #flowerLabel{display:block}
 @media(prefers-reduced-motion:reduce){.flower-stems span{animation:none}}
+
+.envelope{background:var(--envelope-color,#f4b8b6)}
+.envelope:before{background:var(--flap-color,#ffdcce)}
+.paper{background:var(--paper-color,#fffdf9)}
+.color-choices{display:flex;flex-wrap:wrap;gap:8px}
+.color-choices label{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 12px;margin:0;border:1px solid #dac4c7;border-radius:24px;background:white;cursor:pointer}
+.color-choices input{position:absolute;opacity:0;width:1px;height:1px}
+.color-choices i{width:20px;height:20px;border-radius:50%;border:1px solid #0002}
+.color-choices label:has(:checked){border-color:var(--rose);box-shadow:0 0 0 1px var(--rose)}
+.color-choices label:has(:checked) i:after{content:'✓';display:grid;place-items:center;font:700 15px/19px system-ui;color:#382730}
+.color-choices label:has(:focus-visible){outline:3px solid var(--rose);outline-offset:3px}
