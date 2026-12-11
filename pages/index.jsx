@@ -3,14 +3,28 @@ import { useEffect } from 'react';
 import { prices } from '../lib/catalog.mjs';
 import { templates } from '../lib/templates';
 
+const homeUrl = 'https://dearyougift.pages.dev/';
+const title = 'Dear You | สร้างจดหมายออนไลน์ฟรีและของขวัญดิจิทัล';
+const description = 'เขียนจดหมายออนไลน์ฟรีถึงแฟน เพื่อน หรือครอบครัว เพิ่มช่อดอกไม้ อัลบั้มรูป หรือไดอารี แล้วส่งลิงก์ให้คนพิเศษเปิดบนมือถือได้ทั้งภาษาไทยและอังกฤษ';
+
 export default function Home() {
   useEffect(() => {
     import('../lib/gift-editor').then(({ startEditor }) => startEditor());
   }, []);
   return <>
     <Head>
-      <title>Dear You · ถึงเธอ</title>
-      <meta name="description" content="Dear You ให้คุณสร้างจดหมายดิจิทัลฟรี หรือเลือกอัลบั้มภาพและไดอารีส่วนตัวแบบจ่ายครั้งเดียว แล้วส่งลิงก์ให้คนพิเศษ" />
+      <title>{title}</title>
+      <meta name="description" content={description} />
+      <link rel="canonical" href={homeUrl} />
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content="Dear You" />
+      <meta property="og:locale" content="th_TH" />
+      <meta property="og:url" content={homeUrl} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:image" content={homeUrl + 'dear-you-preview.png'} />
+      <meta property="og:image:alt" content="Dear You — ซองจดหมายติดหัวใจ" />
+      <meta name="twitter:card" content="summary_large_image" />
       <meta name="referrer" content="no-referrer" />
     </Head>
 <header>
