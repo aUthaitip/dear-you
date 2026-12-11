@@ -33,8 +33,8 @@ export default function Home() {
 <span data-i18n="ถึงเธอ">ถึงเธอ</span>
 </span>
 <select id="language" aria-label="ภาษา / Language" className="typemark">
-<option value="th">ไทย</option>
-<option value="en">English</option>
+<option value="th" lang="th">TH</option>
+<option value="en" lang="en">EN</option>
 </select>
 </header>
 <main className="layout">
@@ -96,14 +96,14 @@ export default function Home() {
 </textarea>
 </label>
 </fieldset>
-<fieldset className="letter-palette">
-<legend><span data-i18n="สีจดหมาย">สีจดหมาย</span></legend>
+{[["letterColor","สีจดหมาย"],["themeColor","สีธีม"]].map(([name,title])=><fieldset key={name} className="letter-palette">
+<legend><span data-i18n={title}>{title}</span></legend>
 <div className="color-choices">{Object.entries(letterColors).map(([color,[label,,swatch]])=>(
-  <label key={color}><input name="letterColor" type="radio" value={color} defaultChecked={color==='rose'} />
+  <label key={color}><input name={name} type="radio" value={color} defaultChecked={color==='rose'} />
     <i aria-hidden="true" style={{backgroundColor:swatch}} /><span data-i18n={label}>{label}</span>
   </label>
 ))}</div>
-</fieldset>
+</fieldset>)}
 <fieldset id="media" hidden>
 <legend>
 <span data-i18n="เล่าเรื่องด้วยภาพ">เล่าเรื่องด้วยภาพ</span>
