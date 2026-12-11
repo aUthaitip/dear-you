@@ -1,9 +1,9 @@
 import { prices, normalize, priceOf } from '../lib/catalog.mjs';
 
 export const site = 'https://dear-you-loveletter-th-7284.coppersquid6.chatgpt.site';
-const store = site + '/';
+const pagesStore = 'https://dearyougift.pages.dev';
 const pages = new URL('https://authaitip.github.io/dear-you/');
-const allowedOrigins = new Set([site, pages.origin]);
+const allowedOrigins = new Set([site, pages.origin, pagesStore]);
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 
 function reply(data, status = 200) {
@@ -58,7 +58,8 @@ async function checkout(request, env) {
   const bucket = env.BUCKET;
   const payload = JSON.stringify(card);
   const orderKey = 'orders/' + id;
-  const draft = { card, amount, gift: crypto.randomUUID() };
+  const storefrontOrigin = request.headers.get('Origin') === pagesStore ? pagesStore : site;
+  const draft = { card, amount, gift: crypto.randomUUID(), storefrontOrigin };
   const inserted = await bucket.put(orderKey, JSON.stringify(draft), { onlyIf: { etagDoesNotMatch: '*' } });
   const order = inserted ? draft : await read(bucket, orderKey);
   if (!order || JSON.stringify(order.card) !== payload) return reply({ error: 'สร้างรายการใหม่หลังแก้ไขการ์ด' }, 409);
@@ -66,8 +67,8 @@ async function checkout(request, env) {
   const params = new URLSearchParams({
     mode: 'payment', locale: card.lang, client_reference_id: id,
     'allowed_payment_method_types[0]': 'promptpay',
-    success_url: store + '?order=' + id + '&lang=' + card.lang,
-    cancel_url: store + '?cancel=1&lang=' + card.lang,
+    success_url: (order.storefrontOrigin || site) + '/' + '?order=' + id + '&lang=' + card.lang,
+    cancel_url: (order.storefrontOrigin || site) + '/' + '?cancel=1&lang=' + card.lang,
     'line_items[0][price_data][currency]': 'thb',
     'line_items[0][price_data][unit_amount]': String(amount),
     'line_items[0][price_data][product_data][name]': card.lang === 'en' ? 'Dear You · Digital gift' : 'Dear You · ของขวัญดิจิทัล',
@@ -92,7 +93,7 @@ async function receipt(id, env) {
     if (s.payment_status !== 'paid') return reply({ state: s.status === 'expired' ? 'expired' : 'pending' });
     await env.BUCKET.put(giftKey, JSON.stringify(order.card), { onlyIf: { etagDoesNotMatch: '*' } });
   }
-  return reply({ state: 'paid', link: store + '?card=' + order.gift });
+  return reply({ state: 'paid', link: (order.storefrontOrigin || site) + '/' + '?card=' + order.gift });
 }
 
 async function storefront(request, path) {
